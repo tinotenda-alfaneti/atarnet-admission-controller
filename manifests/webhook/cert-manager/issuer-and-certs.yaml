@@ -1,0 +1,45 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: admission-webhook-selfsigned
+  namespace: admission-webhook
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: admission-webhook-ca
+  namespace: admission-webhook
+spec:
+  isCA: true
+  commonName: admission-webhook-ca
+  secretName: admission-webhook-ca
+  issuerRef:
+    name: admission-webhook-selfsigned
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: admission-webhook-ca
+  namespace: admission-webhook
+spec:
+  ca:
+    secretName: admission-webhook-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: admission-webhook-tls
+  namespace: admission-webhook
+spec:
+  secretName: admission-webhook-tls
+  dnsNames:
+  - admission-webhook
+  - admission-webhook.admission-webhook
+  - admission-webhook.admission-webhook.svc
+  - admission-webhook.admission-webhook.svc.cluster.local
+  issuerRef:
+    name: admission-webhook-ca
+    kind: Issuer
