@@ -61,6 +61,20 @@ Notes:
 
 Prereq: cert-manager installed in your cluster.
 
+### Configurable Policy Checks
+The webhook loads policy settings from `manifests/webhook/configmap.yaml` (mounted at `/config/policy.json`, JSON format).
+Edit the ConfigMap to enable/disable checks, then re-apply and restart the webhook.
+
+Supported checks:
+- `ownerLabel`: require `owner` label on Pod or pod template labels
+- `runAsNonRoot`: require `securityContext.runAsNonRoot=true` (container or pod-level default)
+- `readOnlyRootFilesystem`: require `securityContext.readOnlyRootFilesystem=true` on containers
+- `noPrivileged`: reject containers with `securityContext.privileged=true`
+- `noHostPath`: reject `hostPath` volumes
+
+The webhook validates Pods, Deployments, and StatefulSets by inspecting their pod templates.
+Admission responses include warnings and audit annotations for explainability.
+
 ### 1) Build and load the image
 ```bash
 make build
@@ -75,6 +89,11 @@ make deploy
 ### 3) Validate behavior
 ```bash
 make test
+```
+
+For the optional checks (`readOnlyRootFilesystem`, `noPrivileged`, `noHostPath`), run:
+```bash
+make test-extended
 ```
 
 ## Manual TLS (optional fallback)

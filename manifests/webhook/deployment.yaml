@@ -25,6 +25,9 @@ spec:
         - containerPort: 8443
           name: https
         volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
         - name: tls
           mountPath: /tls
           readOnly: true
@@ -36,6 +39,9 @@ spec:
           initialDelaySeconds: 2
           periodSeconds: 5
       volumes:
+      - name: config
+        configMap:
+          name: admission-webhook-config
       - name: tls
         secret:
           secretName: admission-webhook-tls

@@ -2,7 +2,7 @@ IMAGE ?= admission-controller-webhook:latest
 KUBECTL ?= kubectl
 LOAD_CMD ?= microk8s ctr image import -
 
-.PHONY: build load deploy test
+.PHONY: build load deploy test test-extended
 
 build:
 	docker build -t $(IMAGE) .
@@ -13,11 +13,14 @@ load:
 deploy:
 	$(KUBECTL) apply -f manifests/namespace-lab.yaml
 	$(KUBECTL) apply -f manifests/webhook/namespace.yaml
+	$(KUBECTL) apply -f manifests/webhook/configmap.yaml
 	$(KUBECTL) apply -f manifests/webhook/cert-manager
 	$(KUBECTL) apply -f manifests/webhook/deployment.yaml
 	$(KUBECTL) apply -f manifests/webhook/service.yaml
 	$(KUBECTL) apply -f manifests/webhook/webhook-configuration.yaml
 
 test:
-	$(KUBECTL) apply -f manifests/tests/pod-bad.yaml
-	$(KUBECTL) apply -f manifests/tests/pod-good.yaml
+	bash scripts/test.sh
+
+test-extended:
+	bash scripts/test-extended.sh

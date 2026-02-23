@@ -23,6 +23,11 @@ webhooks:
     operations: ["CREATE", "UPDATE"]
     resources: ["pods"]
     scope: "*"
+  - apiGroups: ["apps"]
+    apiVersions: ["v1"]
+    operations: ["CREATE", "UPDATE"]
+    resources: ["deployments", "statefulsets"]
+    scope: "*"
   namespaceSelector:
     matchLabels:
       policy: enforce

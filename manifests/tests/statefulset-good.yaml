@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: good-stateful
+  namespace: admission-lab
+spec:
+  serviceName: good-stateful
+  replicas: 1
+  selector:
+    matchLabels:
+      app: good-stateful
+  template:
+    metadata:
+      labels:
+        app: good-stateful
+        owner: platform
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.25
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000

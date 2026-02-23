@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: good-deploy
+  namespace: admission-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: good-deploy
+  template:
+    metadata:
+      labels:
+        app: good-deploy
+        owner: platform
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.25
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1000
